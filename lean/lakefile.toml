@@ -1,0 +1,10 @@
+name = "Field8904"
+defaultTargets = ["Field8904"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.37.0"
+
+[[lean_lib]]
+name = "Field8904"

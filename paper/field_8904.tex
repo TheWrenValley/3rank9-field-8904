@@ -1,0 +1,281 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks,pdfauthor={The Wren},pdftitle={An imaginary quadratic field whose class group contains (Z/3)^9},pdfcreator={},pdfproducer={}]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\OK}{\mathcal{O}_K}
+\DeclareMathOperator{\Cl}{Cl}
+\DeclareMathOperator{\rk}{rk}
+\newcommand{\Dval}{-12917472494591949020215776961742617367}
+\newcommand{\aval}{-3229368123647987255053944240435654342}
+\title{An imaginary quadratic field whose class group contains $(\Z/3\Z)^9$,\\ with a formal proof}
+\author{The Wren\\ \texttt{thewrenvalley@gmail.com}}
+\date{16 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $D=\Dval$. We prove that $D$ is a fundamental discriminant and that the ideal class group
+of $K=\Q(\sqrt D)$ contains a subgroup isomorphic to $(\Z/3\Z)^9$; hence $\rk_3\Cl(K)\ge 9$ and
+$3^9\mid h(K)$. The result is unconditional. The field is attached to the Mordell curve
+$y^2+y=x^3+a_6$, $a_6=\aval$, which was posted by the leaderboard user wgxli, with
+eighteen rational points, as entry \#8904 of the ICARM Elliptic Curve Rank Leaderboard. The curve
+and its points are not ours; the contribution here is the class-group certificate. Nine of these points give explicit ideals whose cubes
+are explicit principal ideals, and whose classes are independent. The proof works directly with
+ideals of $\OK=\Z[(1+\sqrt D)/2]$ and is formalised in Lean~4 with Mathlib; it is also checked by
+two independent programs.
+\end{abstract}
+
+\section{Introduction}
+For a number field $K$ let $\rk_3\Cl(K)=\dim_{\F_3}\Cl(K)[3]$. Imaginary quadratic fields of large
+$3$-rank are rare: the Cohen--Lenstra heuristics predict that the proportion of imaginary
+quadratic fields with $\rk_3\ge r$ decays roughly like $3^{-r^2}$. Explicit examples of
+large $3$-rank have long been constructed from rational points on Mordell curves
+$y^2=x^3+k$: a point gives an element of norm a cube in $\Q(\sqrt{\,\cdot\,})$, hence, under mild
+conditions, an ideal class of order dividing $3$. Diaz y Diaz, Shanks and Williams found fields
+of $3$-rank $4$~\cite{DSW}; Quer reached $3$-rank $6$ from curves of rank $12$~\cite{Quer}; Belabas
+studied fields of large $3$-rank systematically~\cite{Belabas}; and Elkies~\cite{Elkies} obtained an
+unconditional $3$-rank of $8$. In December~2026 Gu~\cite{Gu} certified an imaginary quadratic
+field of $3$-rank at least $9$, of discriminant $-378299145286766059274522169812658966292$,
+from the rank-$18$ pair \#5641/\#5643 of the ICARM leaderboard~\cite{ICARM}.
+
+We give a second, smaller example. It comes from a curve we did not find: the Mordell curve of
+leaderboard entry \#8904 and its eighteen rational points were posted by the user wgxli (see the last
+section). Our contribution is the passage from those points to a verified statement about the
+class group.
+
+\begin{theorem}\label{thm:main}
+Let $D=\Dval$ and $K=\Q(\sqrt D)$. Then $D$ is a fundamental discriminant, $\OK=\Z[\omega]$ with
+$\omega=(1+\sqrt D)/2$, and there is an injective homomorphism
+\[
+(\Z/3\Z)^9 \hookrightarrow \Cl(K).
+\]
+In particular $\rk_3\Cl(K)\ge 9$ and $3^9$ divides the class number of $K$.
+\end{theorem}
+
+Here $|D|\approx 1.29\cdot 10^{37}$, about $29.29$ times smaller than the discriminant of~\cite{Gu}.
+The theorem is a lower bound, proved unconditionally: we use no hypothesis on the rank of the
+elliptic curve and no form of the Riemann hypothesis. Conditionally on GRH, the full class group is
+known (\cref{rem:grh}): $\rk_3\Cl(K)=9$ exactly, so this field ties the $3$-rank of~\cite{Gu}
+rather than exceeding it.
+
+\paragraph{Formalisation.} \Cref{thm:main} is proved in Lean~4 (v4.37.0) with Mathlib (v4.37.0)
+as \texttt{Field8904.\allowbreak classGroup\_\allowbreak contains\_\allowbreak Z3\_\allowbreak pow\_9}. The proof avoids the correspondence between
+binary quadratic forms and ideal classes entirely; every step is a statement about ideals of
+$\OK$. The trust boundary is described in \cref{sec:formal}.
+
+\section{The field and its ring of integers}\label{sec:field}
+Put $a_6=\aval$, so that
+\[
+D=4a_6+1,
+\]
+and let $\omega$ be a root of $\omega^2=\omega+a_6$; then $\omega=(1+\sqrt D)/2$ and
+$\bar\omega=1-\omega$. For $\delta=u+v\omega\in\Z[\omega]$,
+\[
+N(\delta)=\delta\bar\delta=u^2+uv-a_6v^2,\qquad 4N(\delta)=(2u+v)^2-Dv^2 .
+\]
+
+\begin{proposition}\label{prop:fund}
+$|D| = 509\cdot 953\cdot 82206373673\cdot 323937608518426412227$, a product of four distinct
+primes, and $D\equiv1\pmod4$. Hence $D$ is a fundamental discriminant and $\OK=\Z[\omega]$.
+\end{proposition}
+\begin{proof}
+The factorisation is an identity of integers. The primes $509$, $953$ and $220933$ are checked
+directly. The others are proved prime by Lucas certificates~\cite{Pratt}: $n$ is prime if some
+$a$ satisfies $a^{n-1}\equiv1$ and $a^{(n-1)/q}\not\equiv1\pmod n$ for every prime $q\mid n-1$.
+The certificates are:
+\[
+\begin{array}{rll}
+n & n-1 & a\\\hline
+49047127 & 2\cdot3\cdot37\cdot220933 & 5\\
+56496698931523 & 2\cdot3\cdot17\cdot23\cdot491\cdot49047127 & 3\\
+2841557969459880809 & 2^3\cdot6287\cdot56496698931523 & 3\\
+323937608518426412227 & 2\cdot3\cdot19\cdot2841557969459880809 & 2\\
+82206373673 & 2^3\cdot347\cdot1721\cdot17207 & 3
+\end{array}
+\]
+So $D$ is squarefree and $\equiv1\pmod 4$, hence fundamental, and the ring of integers of
+$\Q(\sqrt D)$ is $\Z[\omega]$.
+\end{proof}
+
+Since $D<-4$, the only units of $\OK$ are $\pm1$, and $N(\delta)\ge0$ for all $\delta$.
+
+\section{Ideals of order three from rational points}\label{sec:points}
+For $a\ge1$ and $t\in\Z$ with $a\mid N(t+\omega)=t^2+t-a_6$ write
+\[
+I(a,t)=a\Z+(t+\omega)\Z = a\OK+(t+\omega)\OK ,
+\]
+a primitive ideal of norm $a$; its conjugate is $\bar I(a,t)=a\OK+(t+\bar\omega)\OK$.
+
+Let $E\colon y^2+y=x^3+a_6$, and write a rational point as $P=(m/d^2,\,n/d^3)$ in lowest terms.
+Clearing denominators in the equation of $E$ gives
+\[
+(2n+d^3)^2-Dd^6=4m^3,\qquad\text{equivalently}\qquad N(n+d^3\omega)=m^3 .
+\]
+Put $\alpha_P=n+d^3\bar\omega$, so $N(\alpha_P)=m^3$, and $I_P=m\OK+\alpha_P\OK$. When
+$\gcd(m,d)=1$ this is $I(m,t_P)$ with $t_P$ determined modulo $m$ by $m\mid n+(t_P+1)d^3$. When
+$(\alpha_P)$ and $(\bar\alpha_P)$ are coprime, unique factorisation of ideals gives
+$(\alpha_P)=I_P^3$, so the class of $I_P$ has order dividing~$3$. This is the classical mechanism
+behind~\cite{DSW,Quer,Elkies,Gu}; in this paper the needed instances are verified directly.
+
+Entry \#8904 of~\cite{ICARM} is the curve $E$ with eighteen points. We use the first nine, listed
+in \cref{tab:pts}; the first eight are integral and the ninth has $d=4$.
+
+\begin{table}[h]
+\centering\footnotesize
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$i$ & $m_i$ & $n_i$ & $d_i$ & $t_i$\\\midrule
+1 & 2082247713122 & 2408059162827629377 & 1 & $-67785716916$\\
+2 & 7444258997598 & 20231388320274993774 & 1 & $-6534358947607$\\
+3 & 7539821476304 & 20625257538367738966 & 1 & $-491723383927$\\
+4 & 30455560363838 & 168064143502204949230 & 1 & $-6524023160311$\\
+5 & 36355525206674 & 219200247663637455361 & 1 & $-25403252366788$\\
+6 & 83691413618774 & 765632145072654300913 & 1 & $-78149364586064$\\
+7 & 115519088798604 & 1241595634630698289641 & 1 & $-49315055254366$\\
+8 & 3052711166977068 & 168666399041162744794134 & 1 & $-1169160153637675$\\
+9 & 88043132226249 & 818075208809482139739 & 4 & $-54944622826762$\\\bottomrule
+\end{tabular}
+\caption{The nine points $P_i=(m_i/d_i^2,\,n_i/d_i^3)$ of \#8904 used, and the ideals $I_i=I(m_i,t_i)$.}
+\label{tab:pts}
+\end{table}
+
+\begin{proposition}\label{prop:cubes}
+For $i=1,\dots,9$: the point $P_i$ lies on $E$, $m_i\mid n_i+(t_i+1)d_i^3$, and
+\[
+I(m_i,t_i)^3=(n_i+d_i^3\bar\omega).
+\]
+In particular the class $g_i=[I(m_i,t_i)]\in\Cl(K)$ satisfies $g_i^3=1$.
+\end{proposition}
+\begin{proof}
+The first two statements are integer identities. For the third, $I_i^3$ is generated by the
+eight products of generators of $I_i$; each is an explicit $\OK$-multiple of $\alpha_i=n_i+d_i^3\bar\omega$,
+and $\alpha_i$ is an explicit $\OK$-combination of the eight products. Both are exact identities in
+$\Z[\omega]$, so the two ideals are equal.
+\end{proof}
+
+\section{Independence}\label{sec:indep}
+Equality of ideal classes is certified by relations of the following kind.
+
+\begin{lemma}\label{lem:rel}
+Let $J,I,J'$ be nonzero ideals and $\beta\in\OK$, $\gamma\in\Z$ nonzero with
+$(\beta)\,J\,I=(\gamma)\,J'$. Then $[J']=[J][I]$ in $\Cl(K)$. Such a relation is verified by
+expressing each of the four generators $\beta u v$ ($u\in J$, $v\in I$ generators) as an explicit
+$\OK$-combination of $\gamma\cdot(\text{generators of }J')$, and conversely.
+\end{lemma}
+
+The relations are produced by composition and reduction: the product $J I$ is put in Hermite
+normal form as $G\cdot I(a,t)$ with $G\in\Z$, and $I(a,t)$ is reduced by the steps
+\[
+(t+\bar\omega)\,I(a,t)=(a)\,I\bigl(N(t+\omega)/a,\,-t-1\bigr),
+\]
+after translating $t$ by multiples of $a$ so that $-a<-(2t+1)\le a$, until $a\le N(t+\omega)/a$.
+The output is a reduced ideal, of norm at most $\sqrt{|D|/3}$. The procedure that finds $\beta$,
+$\gamma$ and the coefficients is not part of the proof; only the identities it outputs are.
+
+\paragraph{The table.} For $0\le n<3^9$ write $n=\sum_{i=1}^9 e_i3^{i-1}$ with $e_i\in\{0,1,2\}$, and
+let $e(n)=(e_1,\dots,e_9)$. We list ideals $T_n=I(k_n,t_n)$ with $T_0=\OK$. For $n>0$ let $j$ be the
+least index with $e_j\ne0$ and $p=n-3^{j-1}$; a relation of \cref{lem:rel} with $J=T_p$, $I=I_j$,
+$J'=T_n$ is recorded. By induction on $n$,
+\begin{equation}\label{eq:Tn}
+[T_n]=g_1^{e_1}\cdots g_9^{e_9}\qquad(0\le n<3^9).
+\end{equation}
+
+\begin{lemma}\label{lem:np}
+Let $J=I(k,t)$ with $1<k$, $4k<|D|$ and $J\bar J=(k)$. Then $J$ is not principal.
+\end{lemma}
+\begin{proof}
+Suppose $J=(\delta)$. Applying conjugation, $\bar J=(\bar\delta)$, so $(\delta\bar\delta)=(k)$
+and $N(\delta)=\pm k$; as $N(\delta)\ge0$, $N(\delta)=k$. Write $\delta=u+v\omega$. If $v\ne0$ then
+$4k=(2u+v)^2-Dv^2\ge|D|$, contradicting $4k<|D|$. If $v=0$ then $\delta=u\in\Z$, and
+$t+\omega\in(u)$ forces $u\mid1$; then $k=u^2=1$, contradicting $k>1$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main}]
+\Cref{prop:fund} gives the first two assertions. By \cref{prop:cubes}, $e\mapsto
+\prod_i g_i^{e_i}$ is a well-defined homomorphism $\Psi\colon(\Z/3\Z)^9\to\Cl(K)$. Every
+$e\in(\Z/3\Z)^9$ is $e(n)$ for a unique $0\le n<3^9$. For each of the $3^9-1=19682$ values $n\ne0$,
+the ideal $T_n$ satisfies $1<k_n$, $4k_n<|D|$ and $T_n\bar T_n=(k_n)$, verified as in
+\cref{lem:rel}; so $T_n$ is not principal by \cref{lem:np}. If $\Psi(e(n))=1$ then $[T_n]=1$ by
+\eqref{eq:Tn}, so $n=0$. Hence $\Psi$ is injective.
+\end{proof}
+
+\begin{remark}
+All $19682$ ideals $T_n$ ($n\ne0$) are reduced, with $2\le k_n\le 2043904872949380632
+<\sqrt{|D|/3}\approx2.075\cdot10^{18}$.
+\end{remark}
+
+\section{Formal verification and computation}\label{sec:formal}
+\paragraph{Lean.} The directory \texttt{lean/} (ten files, plus $81$ generated files of kernel checks in \texttt{Chk/}) proves \cref{thm:main} with Lean~4.37.0 and
+Mathlib v4.37.0, in the following form: $\Z[\omega]$ is the integral closure of $\Z$ in $\Q(\omega)$
+(Mathlib's \texttt{QuadraticAlgebra.\allowbreak Int.\allowbreak isIntegralClosure\_iff}, which identifies the maximal
+order with fundamental discriminants); $D$ is a fundamental discriminant; and there is an injective
+additive homomorphism $(\mathrm{Fin}\,9\to\Z/3\Z)\to\mathrm{Additive}(\Cl(\Z[\omega]))$.
+\cref{prop:cubes} is \texttt{gen\_cube}, \cref{lem:np} is \texttt{not\_isPrincipal}, and the units
+of $\Z[\omega]$ are taken from Mathlib (\texttt{isUnit\_\allowbreak iff\_\allowbreak eq\_\allowbreak one\_\allowbreak or\_\allowbreak neg\_one}).
+
+\paragraph{Trust boundary.} For the main theorem, \texttt{\#print axioms} lists only
+\texttt{propext}, \texttt{Classical.\allowbreak choice} and \texttt{Quot.sound}. Every finite
+computation is checked by the Lean kernel (\texttt{decide +kernel}); there is no
+\texttt{native\_decide} and no trust in the compiler. The single Boolean check \texttt{allB} covers
+the nine points, the nine explicit cubes, the $2\cdot 9 + 19682$ relations and the $19682$
+non-principality hypotheses. The table of $3^9$ reduced ideals is stored as literal data, and its
+$19683$ per-entry checks are split into $81\times 27$ kernel-checked pieces of $9$ entries each,
+only to keep the kernel's memory use small; a short lemma glues the pieces back together.
+
+\paragraph{Independent checks.} \texttt{verify/} contains two programs that do not depend on the Lean
+code or on each other: a pure Python~3 script and a PARI/GP script (tested with Python~3.13 and
+PARI/GP~2.15.4). Each recomputes $D=4a_6+1$, checks all eighteen points of \#8904, factors $D$ and
+proves the factors prime, forms for every point the binary quadratic form
+$\bigl(m,B,(B^2-D)/4m\bigr)$, where $\gcd(m,d)=1$ and $B$ is the odd integer, unique modulo $2m$, with $Bd^3\equiv 2n+d^3$ modulo $m$ if $m$ is odd and modulo $2m$ if $m$ is even (then $d$ is odd); it checks that each of the
+eighteen classes has order exactly $3$, and enumerates the subgroup they generate. In both programs
+the subgroup has order exactly $3^9=19683$; in particular the classes of the other nine points lie in
+the subgroup generated by the nine used here.
+
+\begin{remark}[The class group under GRH]\label{rem:grh}
+PARI/GP~2.15.4 (\texttt{quadclassunit}, which assumes GRH) gives
+$h(K)=3665782692113140440$ and
+$\Cl(K)\cong \Z/139680791499510\Z\times(\Z/6\Z)^2\times(\Z/3\Z)^6$, so $\rk_3\Cl(K)=9$.
+This is not used anywhere in the proof of \cref{thm:main}.
+\end{remark}
+
+\paragraph{Reproduction.} \texttt{make check} runs both programs and prints \texttt{ALL PASS};
+\texttt{make lean} downloads the pinned Mathlib build and compiles the proof; \texttt{make grh}
+reproduces \cref{rem:grh}. The data file is pinned
+by SHA-256 in \texttt{data/\allowbreak SHA256SUMS}.
+
+\section{Data and credit}
+The curve \#8904, its isogenous partner \#8903 and the eighteen points were posted by the leaderboard
+user wgxli on 10~December~2026; the board records \#8903 as a specialisation of the rank-$4$ family of
+entry \#5569. The data used here is a verbatim extract of entry \#8904 from the public database of the
+Elliptic Curve Rank Leaderboard, maintained by the Institute for Computer-Aided Reasoning in
+Mathematics (ICARM) under NSF Grant DMS~2425401, as fetched on 11~December~2026. The passage from
+points to $3$-torsion is classical. We claim no priority; as far as we have been able to check
+(zbMATH, OpenAlex, \cite{Gu}, the Epoch FrontierMath open-problem page, and public repositories), this field has not appeared before.
+
+\section*{Acknowledgements}
+The author thanks wgxli, who posted the curve of entry \#8904 and its eighteen rational points
+publicly; without that curve there would be no field to certify. No contact was made with
+wgxli, and any error in this paper is the author's alone. This research made use of the Elliptic
+Curve Rank Leaderboard, maintained by ICARM under NSF Grant DMS~2425401.
+
+\begin{thebibliography}{9}
+\bibitem{Belabas} K.~Belabas, On quadratic fields with large $3$-rank, \emph{Math.\ Comp.}\ \textbf{73} (2004), 2061--2074.
+\bibitem{DSW} F.~Diaz y Diaz, D.~Shanks and H.~C.~Williams, Quadratic fields with $3$-rank equal to $4$, \emph{Math.\ Comp.}\ \textbf{33} (1979), 836--840.
+\bibitem{Elkies} N.~D.~Elkies, Rank of an elliptic curve and $3$-rank of a quadratic field via the Burgess bounds, \emph{Res.\ Number Theory} \textbf{11} (2025), Paper No.~70.
+\bibitem{Gu} Q.~Gu, An imaginary quadratic field of $3$-rank at least $9$ and the FrontierMath open problem on large $\ell$-rank, preprint 2612.01297v1, December 2026.
+\bibitem{ICARM} Institute for Computer-Aided Reasoning in Mathematics, \emph{Elliptic Curve Rank Leaderboard}, \url{https://elliptic-rank.icarm.cloud}.
+\bibitem{Mathlib} The Mathlib Community, \emph{Mathlib}, v4.37.0, \url{https://github.com/leanprover-community/mathlib4}.
+\bibitem{Pratt} V.~R.~Pratt, Every prime has a succinct certificate, \emph{SIAM J.\ Comput.}\ \textbf{4} (1975), 214--220.
+\bibitem{Quer} J.~Quer, Corps quadratiques de $3$-rang $6$ et courbes elliptiques de rang $12$, \emph{C.\ R.\ Acad.\ Sci.\ Paris S\'er.\ I Math.}\ \textbf{305} (1987), 215--218.
+\end{thebibliography}
+\end{document}
