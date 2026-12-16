@@ -4,7 +4,7 @@
 
 **Where it comes from.** D = 4·a₆ + 1 for the elliptic curve y² + y = x³ + a₆, with a₆ = −3229368123647987255053944240435654342. This curve and 18 rational points on it were posted by the user wgxli to the ICARM Elliptic Curve Rank Leaderboard as entry #8904 on 10 Dec 2026. Each point gives a binary quadratic form of discriminant D whose class has order 3. Nine of these classes are independent. See CLAIMS.md for the exact statements and PROVENANCE.md for what is whose.
 
-**Why this exists.** This is my first public repository. I built it to learn how to lock one computational result down completely: a precise statement, a machine-checked proof in Lean, independent checks, pinned data, and a clear line between what is mine and what is not. The curve is not mine. It was posted publicly by wgxli on the ICARM leaderboard; I noticed that the field it defines has an unusually large 3-rank and set out to certify that properly. This repository claims no record and no priority. If you find an error or a gap, please open an issue.
+**Why this exists.** This is my first public repository. I built it to learn how to lock one computational result down completely: a precise statement, a machine-checked proof in Lean, independent checks, pinned data, and a clear line between what is mine and what is not. The curve is not mine. It was posted publicly by wgxli on the ICARM leaderboard; A scan of the leaderboard's newer Mordell curves, using the same approach as Gu (preprint 2612.01297), showed that the field it defines has 3-rank 9, and I set out to certify that properly. This repository claims no record and no priority. If you find an error or a gap, please open an issue.
 
 ## Check it
 
